@@ -1,0 +1,88 @@
+@startuml
+' 图A：资源与读者的继承体系（实验三、实验四）
+skinparam dpi 200
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 16
+skinparam classFontSize 18
+skinparam classAttributeFontSize 16
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 20
+skinparam ranksep 35
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+  FontColor Black
+}
+hide empty members
+hide circle
+
+title 图1  资源与读者继承体系（实验三、实验四）
+
+abstract class Resource <<abstract>> {
+  - barcode : string
+  - title : string
+  - isbn : string
+  - totalCount : int
+  - availableCount : int
+  + {abstract} typeName() : string
+  + display() : void
+  + lendOne() : bool
+  + returnOne() : bool
+}
+
+class Book {
+  - author : string
+  - pages : int
+  - price : double
+  + borrowDays() : int
+  + finePerDay() : double
+  + toRecord() : string
+}
+
+class Magazine {
+  - issue : string
+  - year : int
+  + borrowDays() : int
+  + finePerDay() : double
+}
+
+class EResource {
+  - format : string
+  - url : string
+  + borrowDays() : int
+  + finePerDay() : double
+}
+
+abstract class Reader <<abstract>> {
+  # id : string
+  # name : string
+  # department : string
+  # borrowed : vector<Resource*>
+  + {abstract} typeName() : string
+  + {abstract} maxBorrow() : int
+  + attachBorrowed(Resource&) : bool
+  + detachBorrowed(Resource&) : bool
+}
+
+class Student {
+  - major : string
+  + maxBorrow() : int
+}
+
+class Teacher {
+  - title : string
+  + maxBorrow() : int
+  + extraBorrowDays() : int
+}
+
+Resource <|-- Book
+Resource <|-- Magazine
+Resource <|-- EResource
+Reader <|-- Student
+Reader <|-- Teacher
+
+Reader ..> Resource : uses 借阅
+
+@enduml

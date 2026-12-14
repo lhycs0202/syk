@@ -1,0 +1,73 @@
+@startuml
+' 图B：图书馆组合类、类模板与借阅记录（实验三～实验六）
+skinparam dpi 200
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 16
+skinparam classFontSize 18
+skinparam classAttributeFontSize 16
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 20
+skinparam ranksep 35
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+  FontColor Black
+}
+skinparam note {
+  BackgroundColor White
+  BorderColor Black
+}
+hide empty members
+hide circle
+
+title 图2  图书馆组合类、类模板与借阅记录
+
+class Library {
+  - name : string
+  - resources : Repository<Resource>
+  - readers : Repository<Reader>
+  - records : vector<BorrowRecord>
+  - nextRecordId : int
+  + addResource(Resource*) : bool
+  + addReader(Reader*) : bool
+  + lendResource(readerId, barcode) : bool
+  + returnResource(readerId, barcode) : bool
+  + saveToFile(file) : bool
+  + loadFromFile(file) : bool
+}
+
+class Repository<T> <<template>> {
+  - items : vector<T*>
+  + add(T*) : void
+  + removeAt(index) : bool
+  + findFirst(pred) : T*
+  + clear() : void
+}
+
+class BorrowRecord <<struct>> {
+  + readerId : string
+  + barcode : string
+  + borrowTime : time_t
+  + dueTime : time_t
+  + returnTime : time_t
+}
+
+class DateUtil <<utility>> {
+  + {static} now() : time_t
+  + {static} ceilDaysBetween(from, to) : int
+}
+
+Library *-- "resources" Repository
+Library *-- "readers" Repository
+Library *-- "records" BorrowRecord
+Library ..> DateUtil : uses 逾期计算
+
+note right of Repository
+  实验五：类模板 + vector
+  Library 用 Repository<Resource> resources_
+  和 Repository<Reader> readers_ 统一管理对象
+end note
+
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+' 核心函数 Library::lendResource() 借书流程图（实验三～实验六，PlantUML 活动图）
+skinparam dpi 200
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+  FontColor Black
+  DiamondBackgroundColor White
+  DiamondBorderColor Black
+}
+
+title 图3  核心函数 Library::lendResource() 借书流程图
+
+start
+:开始 lendResource(readerId, barcode);
+:reader = findReader(readerId);
+if (读者存在？) then (是)
+  :resource = findResource(barcode);
+  if (资源存在？) then (是)
+    if (borrowedCount < maxBorrow？) then (是)
+      if (hasBorrowed(barcode)？) then (否)
+        if (resource.lendOne()？) then (是)
+          :reader.attachBorrowed(*resource)\n（依赖关系：传引用）;
+          :创建借阅记录\nborrowTime = now\ndueTime = now + 借期;
+          :records_.push_back(record);
+          :输出“借阅成功”及应还日期\n返回 true;
+        else (否)
+          :输出“无可借数量”\n返回 false;
+        endif
+      else (是)
+        :输出“重复借阅”\n返回 false;
+      endif
+    else (否)
+      :输出“已达借阅上限”\n返回 false;
+    endif
+  else (否)
+    :输出“未找到资源”\n返回 false;
+  endif
+else (否)
+  :输出“未找到读者”\n返回 false;
+endif
+stop
+
+@enduml
